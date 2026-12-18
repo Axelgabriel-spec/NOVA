@@ -193,6 +193,21 @@
             </label>
           </div>
 
+          <!-- SUBIR ARCHIVO APK DESDE EL EXPLORADOR DE ARCHIVOS -->
+          <div class="p-4 rounded-2xl bg-nova-dark border border-dashed border-slate-700 flex flex-wrap items-center gap-4">
+            <div id="apkFileIcon" class="hidden w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-xs">
+              APK
+            </div>
+            <div class="flex-1 min-w-[200px]">
+              <p class="text-xs font-semibold text-white">Subir archivo APK desde tu dispositivo</p>
+              <p id="apkFileName" class="text-[11px] text-slate-400">Selecciona tu instalador (.apk) desde el explorador de archivos.</p>
+            </div>
+            <label class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-white transition cursor-pointer whitespace-nowrap">
+              📦 Elegir archivo .APK
+              <input id="appApkFile" type="file" accept=".apk,application/vnd.android.package-archive" onchange="handleApkUpload(event)" class="hidden" />
+            </label>
+          </div>
+
           <div>
             <label class="block text-xs text-slate-400 mb-1">Descripción *</label>
             <textarea id="appDesc" rows="2" required placeholder="Describe las funciones principales de la aplicación..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
@@ -355,6 +370,37 @@
         showToast('Imagen cargada correctamente.');
       };
       reader.readAsDataURL(file);
+    }
+
+    // Cargar archivo APK desde el explorador, detectar su tamaño y guardarlo en Base64 (si es ligero)
+    function handleApkUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.name.toLowerCase().endsWith('.apk')) {
+        showToast('Selecciona un archivo válido con extensión .apk');
+        return;
+      }
+
+      const sizeKB = file.size / 1024;
+      const formattedSize = sizeKB < 1024
+        ? `${Math.round(sizeKB)} KB`
+        : `${(sizeKB / 1024).toFixed(1)} MB`;
+
+      document.getElementById('appSize').value = formattedSize;
+      document.getElementById('apkFileName').textContent = `Seleccionado: ${file.name} (${formattedSize})`;
+      document.getElementById('apkFileIcon').classList.remove('hidden');
+
+      if (file.size <= 2.5 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('appUrl').value = e.target.result;
+          showToast(`APK cargado (${formattedSize}).`);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        showToast(`APK detectado (${formattedSize}). Como supera 2.5 MB, súbelo a GitHub Releases o Drive y pega el enlace arriba.`);
+      }
     }
 
     function getAdminCredentials() {
@@ -552,6 +598,8 @@
       document.getElementById('osAndroid').checked = true;
       document.getElementById('appImagePreview').classList.add('hidden');
       document.getElementById('appImagePreview').src = '';
+      document.getElementById('apkFileName').textContent = 'Selecciona tu instalador (.apk) desde el explorador de archivos.';
+      document.getElementById('apkFileIcon').classList.add('hidden');
       document.getElementById('appFormTitle').textContent = 'Subir nueva aplicación a NOVA Store';
       document.getElementById('saveAppBtn').textContent = 'Publicar aplicación';
       document.getElementById('cancelAppEditBtn').classList.add('hidden');
