@@ -180,6 +180,19 @@
             </div>
           </div>
 
+          <!-- SUBIR FOTO / PNG DESDE EL EXPLORADOR DE ARCHIVOS (APPS) -->
+          <div class="p-4 rounded-2xl bg-nova-dark border border-dashed border-slate-700 flex flex-wrap items-center gap-4">
+            <img id="appImagePreview" src="" alt="Vista previa" class="hidden w-14 h-14 rounded-xl object-cover border border-slate-700" />
+            <div class="flex-1 min-w-[200px]">
+              <p class="text-xs font-semibold text-white">Subir foto o PNG desde tu dispositivo</p>
+              <p class="text-[11px] text-slate-400">Selecciona una imagen (.png, .jpg, .webp) desde el explorador de archivos.</p>
+            </div>
+            <label class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500 text-sky-300 hover:text-white transition cursor-pointer whitespace-nowrap">
+              📁 Elegir imagen / PNG
+              <input id="appImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" onchange="handleImageUpload(event, 'app')" class="hidden" />
+            </label>
+          </div>
+
           <div>
             <label class="block text-xs text-slate-400 mb-1">Descripción *</label>
             <textarea id="appDesc" rows="2" required placeholder="Describe las funciones principales de la aplicación..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
@@ -233,6 +246,20 @@
             <label class="block text-xs text-slate-400 mb-1">URL de imagen (opcional)</label>
             <input id="postImage" type="text" placeholder="NOVA_STREAM.jpg o https://..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
+
+          <!-- SUBIR FOTO / PNG DESDE EL EXPLORADOR DE ARCHIVOS (PUBLICACIONES) -->
+          <div class="p-4 rounded-2xl bg-nova-dark border border-dashed border-slate-700 flex flex-wrap items-center gap-4">
+            <img id="postImagePreview" src="" alt="Vista previa" class="hidden w-14 h-14 rounded-xl object-cover border border-slate-700" />
+            <div class="flex-1 min-w-[200px]">
+              <p class="text-xs font-semibold text-white">Subir foto o PNG para la publicación</p>
+              <p class="text-[11px] text-slate-400">Opcional: selecciona una imagen (.png, .jpg, .webp) desde tu explorador.</p>
+            </div>
+            <label class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500 text-sky-300 hover:text-white transition cursor-pointer whitespace-nowrap">
+              📁 Elegir imagen / PNG
+              <input id="postImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/*" onchange="handleImageUpload(event, 'post')" class="hidden" />
+            </label>
+          </div>
+
           <div>
             <label class="block text-xs text-slate-400 mb-1">Resumen *</label>
             <textarea id="postSummary" rows="2" required placeholder="Escribe los detalles de la noticia o novedad..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
@@ -307,6 +334,28 @@
     let apps = [];
     let posts = [];
     let toastTimer = null;
+
+    // Convertir foto o PNG subida desde el explorador a Base64 y mostrar vista previa
+    function handleImageUpload(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecciona un archivo de imagen válido (.png, .jpg, .webp).');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const inputId = target === 'app' ? 'appImage' : 'postImage';
+        const previewId = target === 'app' ? 'appImagePreview' : 'postImagePreview';
+        document.getElementById(inputId).value = dataUrl;
+        const preview = document.getElementById(previewId);
+        preview.src = dataUrl;
+        preview.classList.remove('hidden');
+        showToast('Imagen cargada correctamente.');
+      };
+      reader.readAsDataURL(file);
+    }
 
     function getAdminCredentials() {
       try {
@@ -391,7 +440,10 @@
 
       document.getElementById('appsTableBody').innerHTML = apps.map(a => `
         <tr class="hover:bg-slate-800/40 transition">
-          <td class="px-5 py-3.5 font-bold text-white">${a.name || a.nombre || ''}</td>
+          <td class="px-5 py-3.5 font-bold text-white flex items-center gap-3">
+            ${a.imageUrl ? `<img src="${a.imageUrl}" alt="" class="w-8 h-8 rounded-lg object-cover border border-slate-700" />` : ''}
+            <span>${a.name || a.nombre || ''}</span>
+          </td>
           <td class="px-5 py-3.5 text-slate-300">${a.category || 'Utilidades'}</td>
           <td class="px-5 py-3.5 text-slate-400">${a.version || ''}</td>
           <td class="px-5 py-3.5 text-slate-400">${a.size || a.tamano || ''}</td>
@@ -404,7 +456,8 @@
 
       document.getElementById('postsList').innerHTML = posts.map(p => `
         <div class="p-5 rounded-2xl bg-nova-surface border border-slate-800 flex flex-col justify-between gap-3">
-          <div class="space-y-1">
+          <div class="space-y-2">
+            ${p.imageUrl ? `<img src="${p.imageUrl}" alt="" class="w-full h-32 rounded-xl object-cover border border-slate-700" />` : ''}
             <span class="text-[11px] font-bold text-sky-400">${p.date}</span>
             <h3 class="text-sm font-bold text-white">${p.title}</h3>
             <p class="text-xs text-slate-400 line-clamp-3">${p.summary}</p>
@@ -430,6 +483,7 @@
       const sizeVal = document.getElementById('appSize').value.trim();
       const urlVal = document.getElementById('appUrl').value.trim();
       const descVal = document.getElementById('appDesc').value.trim();
+      const imgVal = document.getElementById('appImage').value.trim();
 
       const data = {
         id: id || 'app-' + Date.now(),
@@ -446,9 +500,9 @@
         descripcion: descVal,
         url: urlVal,
         downloadUrl: urlVal,
-        imageUrl: document.getElementById('appImage').value.trim(),
+        imageUrl: imgVal,
         notes: ['Publicada desde NOVA Admin Hub.'],
-        useLogo: document.getElementById('appImage').value.trim() === 'NOVA_STREAM.jpg',
+        useLogo: imgVal === 'NOVA_STREAM.jpg',
         accent: 'from-sky-500 to-purple-600'
       };
 
@@ -478,6 +532,15 @@
       document.getElementById('osAndroid').checked = (a.os || []).includes('Android APK');
       document.getElementById('osWindows').checked = (a.os || []).includes('Windows');
       document.getElementById('osIos').checked = (a.os || []).includes('iOS');
+
+      const preview = document.getElementById('appImagePreview');
+      if (a.imageUrl) {
+        preview.src = a.imageUrl;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
       document.getElementById('appFormTitle').textContent = `Editando: ${a.name || a.nombre}`;
       document.getElementById('saveAppBtn').textContent = 'Guardar cambios';
       document.getElementById('cancelAppEditBtn').classList.remove('hidden');
@@ -487,6 +550,8 @@
       document.getElementById('appForm').reset();
       document.getElementById('editAppId').value = '';
       document.getElementById('osAndroid').checked = true;
+      document.getElementById('appImagePreview').classList.add('hidden');
+      document.getElementById('appImagePreview').src = '';
       document.getElementById('appFormTitle').textContent = 'Subir nueva aplicación a NOVA Store';
       document.getElementById('saveAppBtn').textContent = 'Publicar aplicación';
       document.getElementById('cancelAppEditBtn').classList.add('hidden');
@@ -509,6 +574,8 @@
       });
       e.target.reset();
       document.getElementById('postDate').valueAsDate = new Date();
+      document.getElementById('postImagePreview').classList.add('hidden');
+      document.getElementById('postImagePreview').src = '';
       saveData();
       showToast('Publicación agregada al sitio principal.');
     }
