@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            nova: {
+              dark: '#070a14',
+              surface: '#0f1423',
+              card: '#151c30'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .nova-gradient { background: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%); }
+  </style>
+</head>
+<body class="bg-nova-dark text-slate-100 font-sans min-h-screen antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA DE LOGIN                                                     -->
+  <!-- ===================================================================== -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-nova-surface border border-slate-800 p-7 shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl nova-gradient flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-black tracking-tight text-white">NOVA Admin</h1>
+        <p class="text-xs text-slate-400">Mini página de gestión enlazada con NOVA Store</p>
+      </div>
+
+      <div id="loginError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs text-center font-semibold">
+        Credenciales incorrectas. Intenta de nuevo.
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Usuario</label>
+          <input id="loginUser" type="text" required placeholder="admin"
+            class="w-full px-4 py-2.5 rounded-xl text-sm bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Contraseña</label>
+          <input id="loginPass" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-xl text-sm bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold text-white nova-gradient shadow-lg transition cursor-pointer hover:opacity-95">
+          Ingresar al Panel
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Demo: <code class="text-sky-400">admin</code> / <code class="text-sky-400">nova2026</code></span>
+        <a href="index.html" class="hover:text-white underline">Volver al sitio →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL PRINCIPAL (ENLAZADO CON NOVA_CORPORATE.HTML)                    -->
+  <!-- ===================================================================== -->
+  <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+
+    <!-- Barra Superior -->
+    <header class="sticky top-0 z-30 bg-nova-surface/90 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-8 py-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl nova-gradient flex items-center justify-center font-black text-white shadow">N</div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">NOVA Admin Hub</h1>
+            <p class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Sincronizado con nova_corporate.html
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="index.html" target="_blank"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition flex items-center gap-1.5">
+            <span>🌐 Ver Sitio Web</span>
+          </a>
+          <button type="button" onclick="logout()"
+            class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-semibold transition cursor-pointer">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-7 space-y-6">
+
+      <!-- Estadísticas rápidas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-2xl bg-nova-surface border border-slate-800">
+          <span class="text-xs text-slate-400">Apps en Tienda</span>
+          <p id="statAppsCount" class="text-2xl sm:text-3xl font-black text-sky-400 mt-1">0</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-nova-surface border border-slate-800">
+          <span class="text-xs text-slate-400">Publicaciones Activas</span>
+          <p id="statPostsCount" class="text-2xl sm:text-3xl font-black text-purple-400 mt-1">0</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-nova-surface border border-slate-800">
+          <span class="text-xs text-slate-400">Estado de Sincronía</span>
+          <p class="text-sm sm:text-base font-bold text-emerald-400 mt-2">En línea (LocalStorage)</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-nova-surface border border-slate-800 flex flex-col justify-between">
+          <span class="text-xs text-slate-400">Respaldo rápido</span>
+          <button type="button" onclick="exportBackupJSON()" class="mt-2 py-1.5 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500 text-sky-300 hover:text-white text-xs font-bold transition cursor-pointer">
+            Descargar JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas de navegación -->
+      <div class="flex items-center gap-2 border-b border-slate-800 overflow-x-auto">
+        <button type="button" data-tab="apps" onclick="switchTab('apps')"
+          class="tab-btn px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-sky-400 text-sky-400 whitespace-nowrap cursor-pointer">
+          📱 Subir / Gestionar Apps
+        </button>
+        <button type="button" data-tab="posts" onclick="switchTab('posts')"
+          class="tab-btn px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer">
+          📰 Publicaciones y Novedades
+        </button>
+        <button type="button" data-tab="backup" onclick="switchTab('backup')"
+          class="tab-btn px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer">
+          ⚙️ Respaldo y Ajustes
+        </button>
+      </div>
+
+      <!-- TAB 1: APLICACIONES -->
+      <section id="tabApps" class="space-y-6">
+        <form id="appForm" onsubmit="saveApp(event)" class="rounded-3xl bg-nova-surface border border-slate-800 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 id="appFormTitle" class="text-base font-extrabold text-white">Subir nueva aplicación a NOVA Store</h2>
+            <button type="button" id="cancelAppEditBtn" onclick="resetAppForm()" class="hidden text-xs font-semibold text-slate-400 hover:text-rose-400 cursor-pointer">Cancelar edición</button>
+          </div>
+          <input type="hidden" id="editAppId" />
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nombre *</label>
+              <input id="appName" type="text" required placeholder="Ej. Nova Studio" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Categoría *</label>
+              <select id="appCategory" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="Entretenimiento">Entretenimiento</option>
+                <option value="Productividad">Productividad</option>
+                <option value="Utilidades">Utilidades</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Versión *</label>
+              <input id="appVersion" type="text" required placeholder="v1.0.0" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tamaño *</label>
+              <input id="appSize" type="text" required placeholder="18.4 MB" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Enlace de descarga (URL / APK)</label>
+              <input id="appUrl" type="url" placeholder="https://ejemplo.com/app.apk" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">URL de imagen o ícono (opcional)</label>
+              <input id="appImage" type="text" placeholder="NOVA_STREAM.jpg o https://..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Descripción *</label>
+            <textarea id="appDesc" rows="2" required placeholder="Describe las funciones principales de la aplicación..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div class="flex items-center gap-4 text-xs text-slate-300">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="osAndroid" checked class="accent-sky-500" /> Android APK</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="osWindows" class="accent-sky-500" /> Windows</label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="osIos" class="accent-sky-500" /> iOS</label>
+            </div>
+            <button type="submit" id="saveAppBtn" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white nova-gradient shadow-lg cursor-pointer">
+              Publicar aplicación
+            </button>
+          </div>
+        </form>
+
+        <div class="rounded-3xl bg-nova-surface border border-slate-800 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-nova-dark text-slate-400 uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th class="px-5 py-3.5">Aplicación</th>
+                  <th class="px-5 py-3.5">Categoría</th>
+                  <th class="px-5 py-3.5">Versión</th>
+                  <th class="px-5 py-3.5">Tamaño</th>
+                  <th class="px-5 py-3.5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="appsTableBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PUBLICACIONES -->
+      <section id="tabPosts" class="hidden space-y-6">
+        <form onsubmit="savePost(event)" class="rounded-3xl bg-nova-surface border border-slate-800 p-5 sm:p-6 space-y-4">
+          <h2 class="text-base font-extrabold text-white">Crear nueva publicación o comunicado</h2>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Título *</label>
+              <input id="postTitle" type="text" required placeholder="Ej. Nueva actualización disponible" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Fecha *</label>
+              <input id="postDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">URL de imagen (opcional)</label>
+            <input id="postImage" type="text" placeholder="NOVA_STREAM.jpg o https://..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Resumen *</label>
+            <textarea id="postSummary" rows="2" required placeholder="Escribe los detalles de la noticia o novedad..." class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white nova-gradient shadow-lg cursor-pointer">
+              Publicar en el sitio web
+            </button>
+          </div>
+        </form>
+
+        <div id="postsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: RESPALDO -->
+      <section id="tabBackup" class="hidden grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-6 rounded-3xl bg-nova-surface border border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-white">Contraseña Personalizada</h3>
+          <p class="text-xs text-slate-400">Cambia el usuario o la contraseña de acceso a este panel.</p>
+          <form onsubmit="updateCustomCredentials(event)" class="space-y-2.5 pt-1">
+            <input id="newAdminUser" type="text" required placeholder="Nuevo usuario"
+              class="w-full px-3 py-2 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input id="newAdminPass" type="password" required minlength="4" placeholder="Nueva contraseña (mín. 4)"
+              class="w-full px-3 py-2 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold nova-gradient text-white shadow transition cursor-pointer">
+              Guardar nueva clave
+            </button>
+          </form>
+        </div>
+        <div class="p-6 rounded-3xl bg-nova-surface border border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-white">Exportar Respaldo</h3>
+          <p class="text-xs text-slate-400">Guarda tus apps y publicaciones en un archivo <code>.json</code>.</p>
+          <button type="button" onclick="exportBackupJSON()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">
+            Descargar JSON
+          </button>
+        </div>
+        <div class="p-6 rounded-3xl bg-nova-surface border border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-white">Importar Respaldo</h3>
+          <p class="text-xs text-slate-400">Carga un archivo JSON previo para restaurar tu catálogo.</p>
+          <label class="block w-full py-2.5 text-center rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition cursor-pointer">
+            Seleccionar archivo
+            <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="p-6 rounded-3xl bg-rose-950/25 border border-rose-900/40 space-y-3">
+          <h3 class="font-bold text-sm text-rose-400">Vaciar / Resetear</h3>
+          <p class="text-xs text-rose-300/80">Borra el almacenamiento local para recargar los datos iniciales.</p>
+          <button type="button" onclick="clearStorage()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+            Reiniciar datos
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3 rounded-2xl bg-slate-900 border border-sky-500/40 text-xs font-semibold text-white shadow-2xl">
+    Acción completada
+  </div>
+
+  <script>
+    const DEFAULT_ADMIN_USER = 'admin';
+    const DEFAULT_ADMIN_PASS = 'nova2026';
+
+    // Mismas claves exactas que usa nova_corporate.html para estar sincronizados
+    const STORAGE_KEY_APPS = 'nova_store_apps_v1';
+    const STORAGE_KEY_POSTS = 'nova_store_posts_v1';
+    const STORAGE_KEY_AUTH = 'nova_admin_authenticated';
+    const STORAGE_KEY_CREDS = 'nova_admin_custom_creds_v1';
+
+    let apps = [];
+    let posts = [];
+    let toastTimer = null;
+
+    function getAdminCredentials() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CREDS) || 'null');
+        if (saved && saved.user && saved.pass) return saved;
+      } catch (e) {}
+      return { user: DEFAULT_ADMIN_USER, pass: DEFAULT_ADMIN_PASS };
+    }
+
+    function updateCustomCredentials(e) {
+      e.preventDefault();
+      const newUser = document.getElementById('newAdminUser').value.trim();
+      const newPass = document.getElementById('newAdminPass').value;
+      if (!newUser || newPass.length < 4) {
+        showToast('La contraseña debe tener al menos 4 caracteres.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_CREDS, JSON.stringify({ user: newUser, pass: newPass }));
+      e.target.reset();
+      showToast('Usuario y contraseña actualizados.');
+    }
+
+    function loadData() {
+      try {
+        apps = JSON.parse(localStorage.getItem(STORAGE_KEY_APPS) || '[]');
+        posts = JSON.parse(localStorage.getItem(STORAGE_KEY_POSTS) || '[]');
+      } catch (e) {
+        apps = [];
+        posts = [];
+      }
+      renderAll();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_APPS, JSON.stringify(apps));
+      localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+      renderAll();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const creds = getAdminCredentials();
+      if (u === creds.user && p === creds.pass) {
+        sessionStorage.setItem(STORAGE_KEY_AUTH, 'true');
+        showDashboard();
+        showToast('Sesión iniciada correctamente.');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(STORAGE_KEY_AUTH);
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function showDashboard() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      document.getElementById('postDate').valueAsDate = new Date();
+      loadData();
+    }
+
+    function switchTab(tab) {
+      ['apps', 'posts', 'backup'].forEach(t => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-sky-400 text-sky-400 whitespace-nowrap cursor-pointer'
+          : 'tab-btn px-5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer';
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('statAppsCount').textContent = apps.length;
+      document.getElementById('statPostsCount').textContent = posts.length;
+
+      document.getElementById('appsTableBody').innerHTML = apps.map(a => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="px-5 py-3.5 font-bold text-white">${a.name}</td>
+          <td class="px-5 py-3.5 text-slate-300">${a.category}</td>
+          <td class="px-5 py-3.5 text-slate-400">${a.version}</td>
+          <td class="px-5 py-3.5 text-slate-400">${a.size}</td>
+          <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+            <button type="button" onclick="editApp('${a.id}')" class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-400 hover:bg-sky-500 hover:text-white font-semibold cursor-pointer">Editar</button>
+            <button type="button" onclick="deleteApp('${a.id}')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white font-semibold cursor-pointer">Eliminar</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">No hay aplicaciones aún. Agrega la primera arriba.</td></tr>';
+
+      document.getElementById('postsList').innerHTML = posts.map(p => `
+        <div class="p-5 rounded-2xl bg-nova-surface border border-slate-800 flex flex-col justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold text-sky-400">${p.date}</span>
+            <h3 class="text-sm font-bold text-white">${p.title}</h3>
+            <p class="text-xs text-slate-400 line-clamp-3">${p.summary}</p>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="deletePost('${p.id}')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-semibold cursor-pointer">Eliminar</button>
+          </div>
+        </div>
+      `).join('') || '<p class="col-span-full text-xs text-slate-500">No hay publicaciones creadas.</p>';
+    }
+
+    function saveApp(e) {
+      e.preventDefault();
+      const id = document.getElementById('editAppId').value;
+      const os = [];
+      if (document.getElementById('osAndroid').checked) os.push('Android APK');
+      if (document.getElementById('osWindows').checked) os.push('Windows');
+      if (document.getElementById('osIos').checked) os.push('iOS');
+      if (os.length === 0) os.push('Android APK');
+
+      const data = {
+        id: id || 'app-' + Date.now(),
+        name: document.getElementById('appName').value.trim(),
+        category: document.getElementById('appCategory').value,
+        version: document.getElementById('appVersion').value.trim(),
+        size: document.getElementById('appSize').value.trim(),
+        rating: '5.0',
+        os,
+        shortDesc: document.getElementById('appDesc').value.trim(),
+        fullDesc: document.getElementById('appDesc').value.trim(),
+        downloadUrl: document.getElementById('appUrl').value.trim(),
+        imageUrl: document.getElementById('appImage').value.trim(),
+        notes: ['Publicada desde NOVA Admin Hub.'],
+        useLogo: document.getElementById('appImage').value.trim() === 'NOVA_STREAM.jpg',
+        accent: 'from-sky-500 to-purple-600'
+      };
+
+      if (id) {
+        const idx = apps.findIndex(x => x.id === id);
+        if (idx !== -1) apps[idx] = { ...apps[idx], ...data };
+        showToast('Aplicación actualizada en NOVA Store.');
+      } else {
+        apps.unshift(data);
+        showToast('Aplicación subida a NOVA Store.');
+      }
+      resetAppForm();
+      saveData();
+    }
+
+    function editApp(id) {
+      const a = apps.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('editAppId').value = a.id;
+      document.getElementById('appName').value = a.name;
+      document.getElementById('appCategory').value = a.category;
+      document.getElementById('appVersion').value = a.version;
+      document.getElementById('appSize').value = a.size;
+      document.getElementById('appUrl').value = a.downloadUrl || '';
+      document.getElementById('appImage').value = a.imageUrl || '';
+      document.getElementById('appDesc').value = a.shortDesc || '';
+      document.getElementById('osAndroid').checked = (a.os || []).includes('Android APK');
+      document.getElementById('osWindows').checked = (a.os || []).includes('Windows');
+      document.getElementById('osIos').checked = (a.os || []).includes('iOS');
+      document.getElementById('appFormTitle').textContent = `Editando: ${a.name}`;
+      document.getElementById('saveAppBtn').textContent = 'Guardar cambios';
+      document.getElementById('cancelAppEditBtn').classList.remove('hidden');
+    }
+
+    function resetAppForm() {
+      document.getElementById('appForm').reset();
+      document.getElementById('editAppId').value = '';
+      document.getElementById('osAndroid').checked = true;
+      document.getElementById('appFormTitle').textContent = 'Subir nueva aplicación a NOVA Store';
+      document.getElementById('saveAppBtn').textContent = 'Publicar aplicación';
+      document.getElementById('cancelAppEditBtn').classList.add('hidden');
+    }
+
+    function deleteApp(id) {
+      apps = apps.filter(x => x.id !== id);
+      saveData();
+      showToast('Aplicación eliminada.');
+    }
+
+    function savePost(e) {
+      e.preventDefault();
+      posts.unshift({
+        id: 'post-' + Date.now(),
+        title: document.getElementById('postTitle').value.trim(),
+        date: document.getElementById('postDate').value,
+        imageUrl: document.getElementById('postImage').value.trim(),
+        summary: document.getElementById('postSummary').value.trim()
+      });
+      e.target.reset();
+      document.getElementById('postDate').valueAsDate = new Date();
+      saveData();
+      showToast('Publicación agregada al sitio principal.');
+    }
+
+    function deletePost(id) {
+      posts = posts.filter(x => x.id !== id);
+      saveData();
+      showToast('Publicación eliminada.');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify({ apps, posts }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nova_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo descargado.');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.apps)) apps = parsed.apps;
+          if (Array.isArray(parsed.posts)) posts = parsed.posts;
+          saveData();
+          showToast('Respaldo importado con éxito.');
+        } catch (err) {
+          showToast('Archivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearStorage() {
+      localStorage.removeItem(STORAGE_KEY_APPS);
+      localStorage.removeItem(STORAGE_KEY_POSTS);
+      apps = [];
+      posts = [];
+      renderAll();
+      showToast('Datos reiniciados. Abre nova_corporate.html para recargar valores de fábrica.');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem(STORAGE_KEY_AUTH) === 'true') {
+        showDashboard();
+      }
+    });
+  </script>
+</body>
+</html>

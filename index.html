@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA | Tecnología y entretenimiento sin límites</title>
+  <link rel="icon" type="image/jpeg" href="NOVA_STREAM.png" />
+  <link rel="stylesheet" href="index.css">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            nova: {
+              dark: '#070a14',
+              surface: '#0e1425',
+              card: '#131b31',
+              cyan: '#38bdf8',
+              blue: '#3b82f6',
+              purple: '#a855f7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+ 
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-nova-dark dark:text-slate-100 transition-colors duration-300 antialiased overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR ESTILO MICROSOFT                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 w-full bg-white/95 dark:bg-nova-dark/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- Izquierda: Logo + Navegación Principal -->
+        <div class="flex items-center gap-6 lg:gap-8">
+          <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none cursor-pointer">
+            <img src="NOVA_STREAM.png"
+                 onerror="this.src='https://placehold.co/64x64/070a14/38bdf8?text=N'"
+                 alt="Logo NOVA"
+                 class="w-8 h-8 rounded-full object-cover ring-2 ring-sky-400/50 group-hover:ring-purple-500 transition" />
+            <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">NOVA</span>
+          </button>
+
+          <!-- Enlaces Desktop -->
+          <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+            <button type="button" data-nav="home" onclick="navigateTo('home')"
+              class="nav-btn px-3 py-2 rounded-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+              Inicio
+            </button>
+            <button type="button" data-nav="about" onclick="navigateTo('home', 'que-hacemos')"
+              class="nav-btn px-3 py-2 rounded-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+              Qué hacemos
+            </button>
+            <button type="button" data-nav="products" onclick="navigateTo('home', 'productos')"
+              class="nav-btn px-3 py-2 rounded-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+              Productos
+            </button>
+            <button type="button" data-nav="store" onclick="navigateTo('store')"
+              class="nav-btn px-3 py-2 rounded-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition flex items-center gap-1.5 cursor-pointer">
+              <span>Tienda de Apps</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            </button>
+            <button type="button" data-nav="support" onclick="navigateTo('home', 'soporte')"
+              class="nav-btn px-3 py-2 rounded-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+              Soporte
+            </button>
+          </nav>
+        </div>
+
+        <!-- Derecha: Búsqueda, Modo Oscuro/Claro, CTA y Menú Móvil -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Búsqueda rápida -->
+          <button type="button" onclick="openSearchModal()" title="Buscar en NOVA" aria-label="Buscar"
+            class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </button>
+
+          <!-- Interruptor Tema Claro / Oscuro -->
+          <button type="button" onclick="toggleTheme()" id="themeToggleBtn" title="Cambiar tema" aria-label="Cambiar tema"
+            class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            <svg id="themeIconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg id="themeIconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+
+          <!-- Botón Destacado Desktop -->
+          <button type="button" onclick="openAppModal('nova-stream')"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white nova-gradient-bg shadow-sm transition cursor-pointer">
+            Descargar App
+          </button>
+
+          <!-- Menú Hamburguesa Móvil -->
+          <button type="button" onclick="toggleMobileMenu()" aria-label="Abrir menú"
+            class="md:hidden p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menú desplegable Móvil -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-nova-surface px-4 py-3 space-y-1">
+      <button type="button" onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Inicio</button>
+      <button type="button" onclick="navigateTo('home', 'que-hacemos'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Qué hacemos</button>
+      <button type="button" onclick="navigateTo('home', 'productos'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Productos</button>
+      <button type="button" onclick="navigateTo('store'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Tienda de Apps (NOVA Store)</button>
+      <button type="button" onclick="navigateTo('home', 'soporte'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Soporte</button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 1: PÁGINA CORPORATIVA PRINCIPAL (HOME)                          -->
+  <!-- ===================================================================== -->
+  <div id="homeView" class="animate-fade-in">
+
+    <!-- HERO PRINCIPAL -->
+    <section class="relative overflow-hidden bg-white dark:bg-nova-dark border-b border-slate-200 dark:border-slate-800/80">
+      <div class="absolute inset-0 pointer-events-none opacity-30 dark:opacity-25">
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-500/30 blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-purple-600/30 blur-3xl"></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+          <!-- Texto Hero -->
+          <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              Ecosistema Digital 2026
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
+              Tecnología y entretenimiento <span class="nova-gradient-text">sin límites</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              En <strong>NOVA</strong> diseñamos plataformas de streaming de alta definición, aplicaciones multiplataforma y herramientas en la nube creadas para acompañarte en Android, Windows y la web.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <button type="button" onclick="navigateTo('store')"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-sm text-white nova-gradient-bg shadow-lg shadow-blue-500/20 transition cursor-pointer flex items-center justify-center gap-2">
+                <span>Explorar Tienda de Apps</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+              <button type="button" onclick="scrollToSection('que-hacemos')"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-800 dark:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                Conoce qué hacemos
+              </button>
+            </div>
+          </div>
+
+          <!-- Logotipo Hero -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="relative p-4 sm:p-6 rounded-3xl bg-slate-950/95 dark:bg-nova-surface/90 border border-slate-200 dark:border-slate-800 shadow-2xl max-w-sm w-full">
+              <img src="NOVA_STREAM.png"
+                   onerror="this.src='https://placehold.co/400x400/070a14/38bdf8?text=NOVA+STREAM'"
+                   alt="Logotipo oficial NOVA"
+                   class="w-full h-auto rounded-2xl object-cover shadow-inner" />
+              <div class="mt-4 flex items-center justify-between text-xs text-slate-400 px-1">
+                <span class="font-semibold text-white">NOVA Corporation</span>
+                <span class="text-sky-400 font-medium">Streaming • Apps • Cloud</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- TARJETAS DE DESTACADOS (ESTILO MICROSOFT) -->
+    <section id="productos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12 space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Pilares de nuestro ecosistema</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">Soluciones rápidas, seguras y pensadas para funcionar en cualquier pantalla.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Tarjeta 1 -->
+        <article class="bg-white dark:bg-nova-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:shadow-xl transition flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Streaming de alta definición</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Reproduce series, películas y documentales en calidad 4K HDR con carga instantánea, caché inteligente y perfiles independientes.
+            </p>
+          </div>
+          <button type="button" onclick="openAppModal('nova-stream')" class="text-sm font-semibold text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+            Descargar Nova Stream →
+          </button>
+        </article>
+
+        <!-- Tarjeta 2 -->
+        <article class="bg-white dark:bg-nova-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:shadow-xl transition flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Ecosistema multiplataforma</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Una sola cuenta sincronizada en Android APK, Windows Desktop, iOS y navegador web gracias a tecnología PWA avanzada.
+            </p>
+          </div>
+          <button type="button" onclick="navigateTo('store')" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+            Ver todas las apps →
+          </button>
+        </article>
+
+        <!-- Tarjeta 3 -->
+        <article class="bg-white dark:bg-nova-surface rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:shadow-xl transition flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Seguridad y privacidad</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Protegemos tus preferencias, listas e historial con almacenamiento local privado y verificación en dos pasos mediante Nova Authenticator.
+            </p>
+          </div>
+          <button type="button" onclick="openAppModal('nova-auth')" class="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
+            Conocer Nova Authenticator →
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN QUÉ HACEMOS -->
+    <section id="que-hacemos" class="bg-slate-100 dark:bg-nova-surface/60 border-y border-slate-200 dark:border-slate-800/80 py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="space-y-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Sobre NOVA</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight">
+              Construimos el futuro del software digital y el streaming
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Nuestra misión es ofrecer experiencias tecnológicas fluidas, accesibles y personalizables para cualquier persona sin importar el dispositivo que utilice.
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-xl bg-white dark:bg-nova-card border border-slate-200 dark:border-slate-800">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-1">Nuestra Misión</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400">Democratizar el entretenimiento y la productividad con aplicaciones ligeras y potentes.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white dark:bg-nova-card border border-slate-200 dark:border-slate-800">
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-1">Nuestra Visión</h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400">Ser el ecosistema digital líder en integración web, móvil y escritorio.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estadísticas de impacto -->
+          <div class="grid grid-cols-2 gap-4 sm:gap-6">
+            <div class="p-6 rounded-2xl bg-white dark:bg-nova-card border border-slate-200 dark:border-slate-800 text-center">
+              <span class="block text-3xl sm:text-4xl font-extrabold nova-gradient-text">+50K</span>
+              <span class="mt-1 block text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">Usuarios activos</span>
+            </div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-nova-card border border-slate-200 dark:border-slate-800 text-center">
+              <span class="block text-3xl sm:text-4xl font-extrabold nova-gradient-text">4</span>
+              <span class="mt-1 block text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">Plataformas compatibles</span>
+            </div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-nova-card border border-slate-200 dark:border-slate-800 text-center">
+              <span class="block text-3xl sm:text-4xl font-extrabold nova-gradient-text">99.9%</span>
+              <span class="mt-1 block text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">Disponibilidad en nube</span>
+            </div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-nova-card border border-slate-200 dark:border-slate-800 text-center">
+              <span class="block text-3xl sm:text-4xl font-extrabold nova-gradient-text">4K HDR</span>
+              <span class="mt-1 block text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">Calidad máxima</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER CTA HACIA LA TIENDA -->
+    <section id="soporte" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="rounded-3xl nova-gradient-bg p-8 sm:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+        <div class="space-y-2 text-center lg:text-left max-w-xl">
+          <h2 class="text-2xl sm:text-3xl font-extrabold">¿Listo para instalar NOVA en tus dispositivos?</h2>
+          <p class="text-sm sm:text-base text-white/90">
+            Visita nuestra tienda oficial para descargar Nova Stream APK, herramientas de escritorio y utilidades de seguridad.
+          </p>
+        </div>
+        <button type="button" onclick="navigateTo('store')"
+          class="px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-lg transition cursor-pointer whitespace-nowrap">
+          Ir a NOVA Store
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 2: TIENDA DE APPS (NOVA STORE)                                  -->
+  <!-- ===================================================================== -->
+  <div id="storeView" class="hidden animate-fade-in">
+    <section class="bg-white dark:bg-nova-surface/70 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="space-y-2">
+            <button type="button" onclick="navigateTo('home')" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer mb-1">
+              ← Volver al inicio
+            </button>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              NOVA <span class="nova-gradient-text">Store</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              Descarga aplicaciones oficiales verificadas para Android, Windows e iOS.
+            </p>
+          </div>
+
+          <!-- Buscador de la Tienda -->
+          <div class="relative w-full md:w-80">
+            <input id="storeSearchInput" type="search" oninput="renderStoreApps()" placeholder="Buscar aplicaciones..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-nova-dark border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Filtros de Categoría y Sistema Operativo -->
+        <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" onclick="setStoreCategory('Todas')" data-cat="Todas" class="store-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-sky-500 transition cursor-pointer whitespace-nowrap">Todas</button>
+            <button type="button" onclick="setStoreCategory('Entretenimiento')" data-cat="Entretenimiento" class="store-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">Entretenimiento</button>
+            <button type="button" onclick="setStoreCategory('Productividad')" data-cat="Productividad" class="store-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">Productividad</button>
+            <button type="button" onclick="setStoreCategory('Utilidades')" data-cat="Utilidades" class="store-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer whitespace-nowrap">Utilidades</button>
+          </div>
+
+          <select id="storeOsFilter" onchange="renderStoreApps()"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-nova-dark border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            <option value="Todos">Todos los sistemas</option>
+            <option value="Android APK">Android APK</option>
+            <option value="Windows">Windows</option>
+            <option value="iOS">iOS</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo de Apps -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div id="storeAppsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER CORPORATIVO ESTILO MICROSOFT                                   -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-100 dark:bg-[#05070e] border-t border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-xs sm:text-sm">
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white">Novedades</h4>
+          <ul class="space-y-2">
+            <li><button type="button" onclick="openAppModal('nova-stream')" class="hover:underline cursor-pointer">Nova Stream 2026</button></li>
+            <li><button type="button" onclick="openAppModal('nova-cloud')" class="hover:underline cursor-pointer">Nova Cloud</button></li>
+            <li><button type="button" onclick="openAppModal('nova-player')" class="hover:underline cursor-pointer">Nova Player Desktop</button></li>
+          </ul>
+        </div>
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white">NOVA Store</h4>
+          <ul class="space-y-2">
+            <li><button type="button" onclick="navigateTo('store')" class="hover:underline cursor-pointer">Explorar aplicaciones</button></li>
+            <li><button type="button" onclick="navigateTo('store'); setStoreCategory('Entretenimiento')" class="hover:underline cursor-pointer">Entretenimiento</button></li>
+            <li><button type="button" onclick="navigateTo('store'); setStoreCategory('Utilidades')" class="hover:underline cursor-pointer">Seguridad y utilidades</button></li>
+          </ul>
+        </div>
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white">Empresa</h4>
+          <ul class="space-y-2">
+            <li><button type="button" onclick="navigateTo('home', 'que-hacemos')" class="hover:underline cursor-pointer">Qué hacemos</button></li>
+            <li><button type="button" onclick="navigateTo('home', 'productos')" class="hover:underline cursor-pointer">Productos</button></li>
+            <li><a href="#" onclick="showToast('Página de carreras próximamente'); return false;" class="hover:underline">Carreras</a></li>
+          </ul>
+        </div>
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 dark:text-white">Soporte</h4>
+          <ul class="space-y-2">
+            <li><button type="button" onclick="navigateTo('home', 'soporte')" class="hover:underline cursor-pointer">Centro de ayuda</button></li>
+            <li><a href="#" onclick="showToast('Soporte: soporte@novastream.app'); return false;" class="hover:underline">Contacto</a></li>
+            <li><a href="#" onclick="showToast('Tu privacidad está protegida.'); return false;" class="hover:underline">Privacidad</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div class="flex items-center gap-2">
+          <img src="NOVA_STREAM.png"
+               onerror="this.src='https://placehold.co/32x32/070a14/38bdf8?text=N'"
+               alt="NOVA" class="w-5 h-5 rounded-full object-cover" />
+          <span class="font-semibold text-slate-800 dark:text-slate-200">Español (México)</span>
+        </div>
+        <p>© 2026 NOVA. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE DETALLES Y DESCARGA DE APLICACIÓN                            -->
+  <!-- ===================================================================== -->
+  <div id="appDetailModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto">
+    <div class="relative w-full max-w-lg rounded-2xl bg-white dark:bg-nova-surface border border-slate-200 dark:border-slate-700 p-6 sm:p-7 shadow-2xl space-y-5 animate-fade-in">
+      <button type="button" onclick="closeAppModal()" aria-label="Cerrar"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white flex items-center justify-center text-xs font-bold transition cursor-pointer">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-4">
+        <div id="modalAppIcon" class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center shadow-lg"></div>
+        <div>
+          <span id="modalAppCategory" class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400"></span>
+          <h3 id="modalAppName" class="text-xl font-extrabold text-slate-900 dark:text-white"></h3>
+          <p id="modalAppMeta" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+      </div>
+
+      <p id="modalAppDesc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+      <div class="rounded-xl bg-slate-50 dark:bg-nova-dark border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Novedades de esta versión</h4>
+        <ul id="modalAppNotes" class="list-disc list-inside text-xs text-slate-700 dark:text-slate-300 space-y-1"></ul>
+      </div>
+
+      <div id="modalAppButtons" class="flex flex-wrap gap-2.5 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE BÚSQUEDA RÁPIDA -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm p-4 flex items-start justify-center pt-20">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-nova-surface border border-slate-200 dark:border-slate-700 p-5 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-slate-900 dark:text-white">Buscar en NOVA</span>
+        <button type="button" onclick="closeSearchModal()" class="text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer">Cerrar</button>
+      </div>
+      <input id="quickSearchInput" type="search" oninput="runQuickSearch(this.value)" placeholder="Ej. Nova Stream, APK, Cloud..."
+        class="w-full px-4 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-nova-dark border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      <div id="quickSearchResults" class="space-y-1.5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2 animate-fade-in">
+    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+    <span id="toastText">Listo</span>
+  </div>
+
+
+    <script src="index.js"></script>
+
+</body>
+</html>
