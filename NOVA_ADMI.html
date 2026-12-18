@@ -29,9 +29,7 @@
 </head>
 <body class="bg-nova-dark text-slate-100 font-sans min-h-screen antialiased">
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA DE LOGIN                                                     -->
-  <!-- ===================================================================== -->
+  <!-- PANTALLA DE LOGIN -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-nova-surface border border-slate-800 p-7 shadow-2xl space-y-6">
       <div class="text-center space-y-2">
@@ -71,12 +69,9 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- PANEL PRINCIPAL (ENLAZADO CON NOVA_CORPORATE.HTML)                    -->
-  <!-- ===================================================================== -->
+  <!-- PANEL PRINCIPAL -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
 
-    <!-- Barra Superior -->
     <header class="sticky top-0 z-30 bg-nova-surface/90 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-8 py-4">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -85,7 +80,7 @@
             <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">NOVA Admin Hub</h1>
             <p class="text-[11px] text-emerald-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Sincronizado con nova_corporate.html
+              Sincronizado con NOVA Store
             </p>
           </div>
         </div>
@@ -103,7 +98,6 @@
       </div>
     </header>
 
-    <!-- Contenido -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-7 space-y-6">
 
       <!-- Estadísticas rápidas -->
@@ -171,7 +165,7 @@
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">Tamaño *</label>
-              <input id="appSize" type="text" required placeholder="18.4 MB" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <input id="appSize" type="text" required placeholder="494 KB" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-nova-dark border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
 
@@ -304,15 +298,11 @@
     const DEFAULT_ADMIN_USER = 'admin';
     const DEFAULT_ADMIN_PASS = 'nova2026';
 
-    // Mismas claves exactas que usa nova_corporate.html para estar sincronizados
-    const STORAGE_KEY_APPS = 'nova_store_apps_v1';
+    // Clave sincronizada con tu index.js principal
+    const STORAGE_KEY_APPS = 'nova_apps_publicadas';
     const STORAGE_KEY_POSTS = 'nova_store_posts_v1';
     const STORAGE_KEY_AUTH = 'nova_admin_authenticated';
     const STORAGE_KEY_CREDS = 'nova_admin_custom_creds_v1';
-    
-    const apps = JSON.parse(localStorage.getItem('nova_apps_publicadas') || '[]');
-   apps.push({ nombre, version, tamano, url, descripcion });
-   localStorage.setItem('nova_apps_publicadas', JSON.stringify(apps));
 
     let apps = [];
     let posts = [];
@@ -401,10 +391,10 @@
 
       document.getElementById('appsTableBody').innerHTML = apps.map(a => `
         <tr class="hover:bg-slate-800/40 transition">
-          <td class="px-5 py-3.5 font-bold text-white">${a.name}</td>
-          <td class="px-5 py-3.5 text-slate-300">${a.category}</td>
-          <td class="px-5 py-3.5 text-slate-400">${a.version}</td>
-          <td class="px-5 py-3.5 text-slate-400">${a.size}</td>
+          <td class="px-5 py-3.5 font-bold text-white">${a.name || a.nombre || ''}</td>
+          <td class="px-5 py-3.5 text-slate-300">${a.category || 'Utilidades'}</td>
+          <td class="px-5 py-3.5 text-slate-400">${a.version || ''}</td>
+          <td class="px-5 py-3.5 text-slate-400">${a.size || a.tamano || ''}</td>
           <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
             <button type="button" onclick="editApp('${a.id}')" class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-400 hover:bg-sky-500 hover:text-white font-semibold cursor-pointer">Editar</button>
             <button type="button" onclick="deleteApp('${a.id}')" class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white font-semibold cursor-pointer">Eliminar</button>
@@ -435,17 +425,27 @@
       if (document.getElementById('osIos').checked) os.push('iOS');
       if (os.length === 0) os.push('Android APK');
 
+      const nameVal = document.getElementById('appName').value.trim();
+      const versionVal = document.getElementById('appVersion').value.trim();
+      const sizeVal = document.getElementById('appSize').value.trim();
+      const urlVal = document.getElementById('appUrl').value.trim();
+      const descVal = document.getElementById('appDesc').value.trim();
+
       const data = {
         id: id || 'app-' + Date.now(),
-        name: document.getElementById('appName').value.trim(),
+        name: nameVal,
+        nombre: nameVal,
         category: document.getElementById('appCategory').value,
-        version: document.getElementById('appVersion').value.trim(),
-        size: document.getElementById('appSize').value.trim(),
+        version: versionVal,
+        size: sizeVal,
+        tamano: sizeVal,
         rating: '5.0',
         os,
-        shortDesc: document.getElementById('appDesc').value.trim(),
-        fullDesc: document.getElementById('appDesc').value.trim(),
-        downloadUrl: document.getElementById('appUrl').value.trim(),
+        shortDesc: descVal,
+        fullDesc: descVal,
+        descripcion: descVal,
+        url: urlVal,
+        downloadUrl: urlVal,
         imageUrl: document.getElementById('appImage').value.trim(),
         notes: ['Publicada desde NOVA Admin Hub.'],
         useLogo: document.getElementById('appImage').value.trim() === 'NOVA_STREAM.jpg',
@@ -468,17 +468,17 @@
       const a = apps.find(x => x.id === id);
       if (!a) return;
       document.getElementById('editAppId').value = a.id;
-      document.getElementById('appName').value = a.name;
-      document.getElementById('appCategory').value = a.category;
-      document.getElementById('appVersion').value = a.version;
-      document.getElementById('appSize').value = a.size;
-      document.getElementById('appUrl').value = a.downloadUrl || '';
+      document.getElementById('appName').value = a.name || a.nombre || '';
+      document.getElementById('appCategory').value = a.category || 'Utilidades';
+      document.getElementById('appVersion').value = a.version || '';
+      document.getElementById('appSize').value = a.size || a.tamano || '';
+      document.getElementById('appUrl').value = a.url || a.downloadUrl || '';
       document.getElementById('appImage').value = a.imageUrl || '';
-      document.getElementById('appDesc').value = a.shortDesc || '';
+      document.getElementById('appDesc').value = a.shortDesc || a.descripcion || '';
       document.getElementById('osAndroid').checked = (a.os || []).includes('Android APK');
       document.getElementById('osWindows').checked = (a.os || []).includes('Windows');
       document.getElementById('osIos').checked = (a.os || []).includes('iOS');
-      document.getElementById('appFormTitle').textContent = `Editando: ${a.name}`;
+      document.getElementById('appFormTitle').textContent = `Editando: ${a.name || a.nombre}`;
       document.getElementById('saveAppBtn').textContent = 'Guardar cambios';
       document.getElementById('cancelAppEditBtn').classList.remove('hidden');
     }
@@ -554,7 +554,7 @@
       apps = [];
       posts = [];
       renderAll();
-      showToast('Datos reiniciados. Abre nova_corporate.html para recargar valores de fábrica.');
+      showToast('Datos reiniciados.');
     }
 
     function showToast(msg) {
