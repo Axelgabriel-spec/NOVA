@@ -309,6 +309,10 @@
     const STORAGE_KEY_POSTS = 'nova_store_posts_v1';
     const STORAGE_KEY_AUTH = 'nova_admin_authenticated';
     const STORAGE_KEY_CREDS = 'nova_admin_custom_creds_v1';
+    
+    const apps = JSON.parse(localStorage.getItem('nova_apps_publicadas') || '[]');
+   apps.push({ nombre, version, tamano, url, descripcion });
+   localStorage.setItem('nova_apps_publicadas', JSON.stringify(apps));
 
     let apps = [];
     let posts = [];
