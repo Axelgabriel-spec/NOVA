@@ -1,7 +1,7 @@
 {
   "id": "index.html",
-  "name": "NOVA",
-  "short_name": "Nova",
+  "name": "nova-store-v1",
+  "short_name": "nova-store-v1",
   "description": "Plataforma de la empresa y tienda en línea.",
   "start_url": "index.html",
   "display": "standalone",
