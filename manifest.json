@@ -1,14 +1,13 @@
 {
-  "name": "NOVA Store & Streaming",
-  "short_name": "NOVA",
-  "description": "Tecnología y entretenimiento sin límites. Descarga aplicaciones oficiales de NOVA.",
+  "id": "index.html",
+  "name": "NOVA",
+  "short_name": "Nova",
+  "description": "Plataforma de la empresa y tienda en línea.",
   "start_url": "index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#070a14",
-  "theme_color": "#070a14",
-  "lang": "es-MX",
+  "background_color": "#0b0d13",
+  "theme_color": "#e11d48",
+  "orientation": "any",
   "icons": [
     {
       "src": "NOVASTREAM.png",
